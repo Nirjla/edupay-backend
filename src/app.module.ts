@@ -7,6 +7,8 @@ import jwtConfig from './config/jwt.config';
 import throttlerConfig from './config/throttler.config';
 import { AuthModule } from './modules/auth/auth.module';
 import { UserModule } from './modules/user/user.module';
+import { StudentModule } from './modules/student/student.module';
+import { AuditModule } from './modules/audit/audit.module';
 
 @Module({
   imports: [
@@ -29,6 +31,8 @@ import { UserModule } from './modules/user/user.module';
     }),
     AuthModule,
     UserModule,
+    StudentModule,
+    AuditModule,
   ],
 })
 export class AppModule {}
