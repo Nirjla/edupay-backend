@@ -1,0 +1,16 @@
+version: '3.9'
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: edupay-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: edupay
+      POSTGRES_PASSWORD: edupay
+      POSTGRES_DB: edupay
+    ports:
+      - '5432:5432'
+    volumes:
+      - edupay_pg:/var/lib/postgresql/data
+volumes:
+  edupay_pg:

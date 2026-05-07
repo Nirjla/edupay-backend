@@ -1,0 +1,12 @@
+version: '3.9'
+services:
+  postgres-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: edupay
+      POSTGRES_PASSWORD: edupay
+      POSTGRES_DB: edupay_test
+    ports:
+      - '5433:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
