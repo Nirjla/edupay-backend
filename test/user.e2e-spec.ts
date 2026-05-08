@@ -6,13 +6,14 @@ import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { AppModule } from '../src/app.module';
 import { GlobalExceptionFilter } from '../src/common/filters/http-exception.filter';
-import { resetDb, disconnectDb } from './helpers/db.helper';
+import { resetDb, disconnectDb, seedTenant } from './helpers/db.helper';
 import { UserRole } from '../src/modules/user/entities/user.entity';
 
 describe('User (e2e)', () => {
   let app: INestApplication;
   let adminToken: string;
   let adminId: string;
+  let tenantId: string;
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -27,16 +28,18 @@ describe('User (e2e)', () => {
 
   beforeEach(async () => {
     await resetDb(app);
+    const t = await seedTenant(app, 'TEST', 'test');
+    tenantId = t.id;
     const ds = app.get(DataSource);
     const hash = await bcrypt.hash('Secret123!', 12);
     const result = await ds.query(
-      `INSERT INTO users (email, password_hash, full_name, role) VALUES ($1, $2, $3, $4) RETURNING id`,
-      ['admin@test.com', hash, 'Admin', UserRole.SUPER_ADMIN],
+      `INSERT INTO users (tenant_id, email, password_hash, full_name, role) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+      [tenantId, 'admin@test.com', hash, 'Admin', UserRole.SUPER_ADMIN],
     );
     adminId = result[0].id;
     const jwtService = app.get(JwtService);
     adminToken = jwtService.sign(
-      { sub: adminId, email: 'admin@test.com', role: UserRole.SUPER_ADMIN },
+      { sub: adminId, email: 'admin@test.com', role: UserRole.SUPER_ADMIN, tenantId },
       { secret: process.env.JWT_ACCESS_SECRET },
     );
   });
@@ -62,7 +65,7 @@ describe('User (e2e)', () => {
     it('forbids STUDENT role', async () => {
       const reg = await request(app.getHttpServer())
         .post('/api/v1/auth/register')
-        .send({ email: 's@test.com', password: 'Secret123!', fullName: 'Stu' });
+        .send({ tenantCode: 'TEST', email: 's@test.com', password: 'Secret123!', fullName: 'Stu' });
       const stuToken = reg.body.data.accessToken;
       const res = await request(app.getHttpServer())
         .get('/api/v1/users')

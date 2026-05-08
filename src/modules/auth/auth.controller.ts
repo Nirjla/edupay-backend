@@ -4,6 +4,7 @@ import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { RefreshDto } from './dto/refresh.dto';
+import { PlatformLoginDto } from './dto/platform-login.dto';
 
 function ctxOf(req: Request) {
   return { userAgent: req.headers['user-agent'], ipAddress: req.ip };
@@ -38,5 +39,12 @@ export class AuthController {
   async logout(@Body() dto: RefreshDto, @Res() res: Response) {
     await this.authService.logout(dto.refreshToken);
     res.status(204).send();
+  }
+
+  @Post('platform-login')
+  @HttpCode(200)
+  async platformLogin(@Body() dto: PlatformLoginDto, @Req() req: Request) {
+    const data = await this.authService.loginPlatform(dto, ctxOf(req));
+    return { data };
   }
 }

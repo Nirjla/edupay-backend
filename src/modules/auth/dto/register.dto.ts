@@ -1,16 +1,18 @@
-import { IsEmail, IsString, MinLength, MaxLength } from 'class-validator';
+import { IsEmail, IsString, Length, Matches } from 'class-validator';
 
 export class RegisterDto {
+  @IsString()
+  @Matches(/^[A-Z0-9]+$/, { message: 'tenantCode must be uppercase alphanumeric' })
+  tenantCode: string;
+
   @IsEmail()
   email: string;
 
   @IsString()
-  @MinLength(8)
-  @MaxLength(128)
+  @Length(8, 100)
   password: string;
 
   @IsString()
-  @MinLength(2)
-  @MaxLength(120)
+  @Length(1, 120)
   fullName: string;
 }

@@ -3,7 +3,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import * as request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { GlobalExceptionFilter } from '../src/common/filters/http-exception.filter';
-import { resetDb, disconnectDb } from './helpers/db.helper';
+import { resetDb, disconnectDb, seedTenant } from './helpers/db.helper';
 
 describe('Auth (e2e)', () => {
   let app: INestApplication;
@@ -19,7 +19,10 @@ describe('Auth (e2e)', () => {
     await app.init();
   });
 
-  beforeEach(async () => { await resetDb(app); });
+  beforeEach(async () => {
+    await resetDb(app);
+    await seedTenant(app, 'TEST', 'test');
+  });
 
   afterAll(async () => {
     await disconnectDb(app);
@@ -30,16 +33,17 @@ describe('Auth (e2e)', () => {
     it('registers and returns tokens', async () => {
       const res = await request(app.getHttpServer())
         .post('/api/v1/auth/register')
-        .send({ email: 'alice@test.com', password: 'Secret123!', fullName: 'Alice' });
+        .send({ tenantCode: 'TEST', email: 'alice@test.com', password: 'Secret123!', fullName: 'Alice' });
       expect(res.status).toBe(201);
       expect(res.body.data.accessToken).toBeDefined();
       expect(res.body.data.refreshToken).toBeDefined();
       expect(res.body.data.user.email).toBe('alice@test.com');
       expect(res.body.data.user.role).toBe('STUDENT');
+      expect(res.body.data.user.tenantId).toBeDefined();
     });
 
     it('rejects duplicate email with 409', async () => {
-      const body = { email: 'a@test.com', password: 'Secret123!', fullName: 'Al' };
+      const body = { tenantCode: 'TEST', email: 'a@test.com', password: 'Secret123!', fullName: 'Al' };
       await request(app.getHttpServer()).post('/api/v1/auth/register').send(body);
       const res = await request(app.getHttpServer()).post('/api/v1/auth/register').send(body);
       expect(res.status).toBe(409);
@@ -48,8 +52,15 @@ describe('Auth (e2e)', () => {
     it('rejects short password with 400', async () => {
       const res = await request(app.getHttpServer())
         .post('/api/v1/auth/register')
-        .send({ email: 'b@test.com', password: '123', fullName: 'B' });
+        .send({ tenantCode: 'TEST', email: 'b@test.com', password: '123', fullName: 'B' });
       expect(res.status).toBe(400);
+    });
+
+    it('rejects unknown tenantCode with 404', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/api/v1/auth/register')
+        .send({ tenantCode: 'UNKNOWN', email: 'c@test.com', password: 'Secret123!', fullName: 'C' });
+      expect(res.status).toBe(404);
     });
   });
 
@@ -57,21 +68,22 @@ describe('Auth (e2e)', () => {
     it('returns tokens for valid credentials', async () => {
       await request(app.getHttpServer())
         .post('/api/v1/auth/register')
-        .send({ email: 'c@test.com', password: 'Secret123!', fullName: 'CC' });
+        .send({ tenantCode: 'TEST', email: 'c@test.com', password: 'Secret123!', fullName: 'CC' });
       const res = await request(app.getHttpServer())
         .post('/api/v1/auth/login')
-        .send({ email: 'c@test.com', password: 'Secret123!' });
+        .send({ tenantCode: 'TEST', email: 'c@test.com', password: 'Secret123!' });
       expect(res.status).toBe(200);
       expect(res.body.data.accessToken).toBeDefined();
+      expect(res.body.data.user.tenantId).toBeDefined();
     });
 
     it('rejects wrong password with 401', async () => {
       await request(app.getHttpServer())
         .post('/api/v1/auth/register')
-        .send({ email: 'd@test.com', password: 'Secret123!', fullName: 'DD' });
+        .send({ tenantCode: 'TEST', email: 'd@test.com', password: 'Secret123!', fullName: 'DD' });
       const res = await request(app.getHttpServer())
         .post('/api/v1/auth/login')
-        .send({ email: 'd@test.com', password: 'wrong' });
+        .send({ tenantCode: 'TEST', email: 'd@test.com', password: 'wrong' });
       expect(res.status).toBe(401);
     });
   });
@@ -80,7 +92,7 @@ describe('Auth (e2e)', () => {
     it('rotates refresh token and revokes old one', async () => {
       const reg = await request(app.getHttpServer())
         .post('/api/v1/auth/register')
-        .send({ email: 'e@test.com', password: 'Secret123!', fullName: 'EE' });
+        .send({ tenantCode: 'TEST', email: 'e@test.com', password: 'Secret123!', fullName: 'EE' });
       const oldRefresh = reg.body.data.refreshToken;
       const res = await request(app.getHttpServer())
         .post('/api/v1/auth/refresh')
@@ -98,7 +110,7 @@ describe('Auth (e2e)', () => {
     it('revokes refresh token, subsequent refresh fails', async () => {
       const reg = await request(app.getHttpServer())
         .post('/api/v1/auth/register')
-        .send({ email: 'f@test.com', password: 'Secret123!', fullName: 'FF' });
+        .send({ tenantCode: 'TEST', email: 'f@test.com', password: 'Secret123!', fullName: 'FF' });
       const rt = reg.body.data.refreshToken;
       const out = await request(app.getHttpServer())
         .post('/api/v1/auth/logout')
