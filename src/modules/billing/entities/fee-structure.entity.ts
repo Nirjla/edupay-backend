@@ -5,6 +5,7 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   Unique,
+  Index,
 } from 'typeorm';
 
 export interface FeeItem {
@@ -13,10 +14,14 @@ export interface FeeItem {
 }
 
 @Entity('fee_structures')
-@Unique(['program', 'semester', 'academicYear'])
+@Unique(['tenantId', 'program', 'semester', 'academicYear'])
 export class FeeStructureEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
+
+  @Column({ name: 'tenant_id', type: 'uuid' })
+  @Index()
+  tenantId: string;
 
   @Column({ type: 'varchar', length: 50 })
   program: string;

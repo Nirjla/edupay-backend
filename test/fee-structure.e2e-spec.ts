@@ -6,13 +6,14 @@ import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { AppModule } from '../src/app.module';
 import { GlobalExceptionFilter } from '../src/common/filters/http-exception.filter';
-import { resetDb, disconnectDb } from './helpers/db.helper';
+import { resetDb, disconnectDb, seedTenant } from './helpers/db.helper';
 import { UserRole } from '../src/modules/user/entities/user.entity';
 
 describe('FeeStructure (e2e)', () => {
   let app: INestApplication;
   let adminToken: string;
   let staffToken: string;
+  let tenantId: string;
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -27,23 +28,25 @@ describe('FeeStructure (e2e)', () => {
 
   beforeEach(async () => {
     await resetDb(app);
+    const t = await seedTenant(app, 'TEST', 'test');
+    tenantId = t.id;
     const ds = app.get(DataSource);
     const hash = await bcrypt.hash('Secret123!', 12);
     const [admin] = await ds.query(
-      `INSERT INTO users (email, password_hash, full_name, role) VALUES ($1,$2,$3,$4) RETURNING id`,
-      ['admin@test.com', hash, 'Admin', UserRole.SUPER_ADMIN],
+      `INSERT INTO users (tenant_id, email, password_hash, full_name, role) VALUES ($1,$2,$3,$4,$5) RETURNING id`,
+      [tenantId, 'admin@test.com', hash, 'Admin', UserRole.SUPER_ADMIN],
     );
     const [staff] = await ds.query(
-      `INSERT INTO users (email, password_hash, full_name, role) VALUES ($1,$2,$3,$4) RETURNING id`,
-      ['staff@test.com', hash, 'Staff', UserRole.ACCOUNTS_STAFF],
+      `INSERT INTO users (tenant_id, email, password_hash, full_name, role) VALUES ($1,$2,$3,$4,$5) RETURNING id`,
+      [tenantId, 'staff@test.com', hash, 'Staff', UserRole.ACCOUNTS_STAFF],
     );
     const jwt = app.get(JwtService);
     adminToken = jwt.sign(
-      { sub: admin.id, email: 'admin@test.com', role: UserRole.SUPER_ADMIN },
+      { sub: admin.id, email: 'admin@test.com', role: UserRole.SUPER_ADMIN, tenantId },
       { secret: process.env.JWT_ACCESS_SECRET },
     );
     staffToken = jwt.sign(
-      { sub: staff.id, email: 'staff@test.com', role: UserRole.ACCOUNTS_STAFF },
+      { sub: staff.id, email: 'staff@test.com', role: UserRole.ACCOUNTS_STAFF, tenantId },
       { secret: process.env.JWT_ACCESS_SECRET },
     );
   });

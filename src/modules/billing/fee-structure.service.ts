@@ -18,13 +18,9 @@ export class FeeStructureService {
     return total.toFixed(2);
   }
 
-  async create(dto: CreateFeeStructureDto): Promise<FeeStructureEntity> {
+  async create(dto: CreateFeeStructureDto, tenantId: string): Promise<FeeStructureEntity> {
     const existing = await this.repo.findOne({
-      where: {
-        program: dto.program,
-        semester: dto.semester,
-        academicYear: dto.academicYear,
-      },
+      where: { tenantId, program: dto.program, semester: dto.semester, academicYear: dto.academicYear },
     });
     if (existing) {
       throw new ConflictException(
@@ -32,6 +28,7 @@ export class FeeStructureService {
       );
     }
     const entity = this.repo.create({
+      tenantId,
       program: dto.program,
       semester: dto.semester,
       academicYear: dto.academicYear,
@@ -42,8 +39,8 @@ export class FeeStructureService {
     return this.repo.save(entity);
   }
 
-  async list(query: ListFeeStructuresDto) {
-    const where: FindOptionsWhere<FeeStructureEntity> = {};
+  async list(query: ListFeeStructuresDto, tenantId: string) {
+    const where: FindOptionsWhere<FeeStructureEntity> = { tenantId };
     if (query.program) where.program = query.program;
     if (query.semester !== undefined) where.semester = query.semester;
     if (query.academicYear) where.academicYear = query.academicYear;
@@ -58,14 +55,14 @@ export class FeeStructureService {
     return { items, total, page: query.page, limit: query.limit };
   }
 
-  async getById(id: string): Promise<FeeStructureEntity> {
-    const entity = await this.repo.findOne({ where: { id } });
+  async getById(id: string, tenantId: string): Promise<FeeStructureEntity> {
+    const entity = await this.repo.findOne({ where: { id, tenantId } });
     if (!entity) throw new NotFoundException('Fee structure not found');
     return entity;
   }
 
-  async update(id: string, dto: UpdateFeeStructureDto): Promise<FeeStructureEntity> {
-    const entity = await this.getById(id);
+  async update(id: string, dto: UpdateFeeStructureDto, tenantId: string): Promise<FeeStructureEntity> {
+    const entity = await this.getById(id, tenantId);
     if (dto.program !== undefined) entity.program = dto.program;
     if (dto.semester !== undefined) entity.semester = dto.semester;
     if (dto.academicYear !== undefined) entity.academicYear = dto.academicYear;

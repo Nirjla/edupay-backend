@@ -17,6 +17,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser, JwtPayload } from '../../common/decorators/current-user.decorator';
+import { TenantId } from '../../common/decorators/tenant-id.decorator';
 import { UserRole } from '../user/entities/user.entity';
 import { AuditService } from '../audit/audit.service';
 
@@ -30,10 +31,15 @@ export class FeeStructureController {
 
   @Post()
   @Roles(UserRole.SUPER_ADMIN)
-  async create(@Body() dto: CreateFeeStructureDto, @CurrentUser() actor: JwtPayload) {
-    const data = await this.service.create(dto);
+  async create(
+    @Body() dto: CreateFeeStructureDto,
+    @CurrentUser() actor: JwtPayload,
+    @TenantId() tenantId: string,
+  ) {
+    const data = await this.service.create(dto, tenantId);
     await this.auditService.record({
       actorId: actor.sub,
+      tenantId,
       action: 'FEE_STRUCTURE_CREATED',
       resource: 'fee_structure',
       resourceId: data.id,
@@ -44,8 +50,8 @@ export class FeeStructureController {
 
   @Get()
   @Roles(UserRole.SUPER_ADMIN, UserRole.ACCOUNTS_STAFF)
-  async list(@Query() query: ListFeeStructuresDto) {
-    const result = await this.service.list(query);
+  async list(@Query() query: ListFeeStructuresDto, @TenantId() tenantId: string) {
+    const result = await this.service.list(query, tenantId);
     return {
       data: result.items,
       meta: { total: result.total, page: result.page, limit: result.limit },
@@ -54,8 +60,8 @@ export class FeeStructureController {
 
   @Get(':id')
   @Roles(UserRole.SUPER_ADMIN, UserRole.ACCOUNTS_STAFF)
-  async getById(@Param('id', ParseUUIDPipe) id: string) {
-    const data = await this.service.getById(id);
+  async getById(@Param('id', ParseUUIDPipe) id: string, @TenantId() tenantId: string) {
+    const data = await this.service.getById(id, tenantId);
     return { data };
   }
 
@@ -65,10 +71,12 @@ export class FeeStructureController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateFeeStructureDto,
     @CurrentUser() actor: JwtPayload,
+    @TenantId() tenantId: string,
   ) {
-    const data = await this.service.update(id, dto);
+    const data = await this.service.update(id, dto, tenantId);
     await this.auditService.record({
       actorId: actor.sub,
+      tenantId,
       action: 'FEE_STRUCTURE_UPDATED',
       resource: 'fee_structure',
       resourceId: id,
