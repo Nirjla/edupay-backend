@@ -24,8 +24,12 @@ export class InvoiceEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
+  @Column({ name: 'tenant_id', type: 'uuid' })
+  @Index()
+  tenantId: string;
+
   @Index({ unique: true })
-  @Column({ name: 'invoice_number', type: 'varchar', length: 32 })
+  @Column({ name: 'invoice_number', type: 'varchar', length: 40 })
   invoiceNumber: string;
 
   @Column({ name: 'student_id', type: 'uuid' })

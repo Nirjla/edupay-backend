@@ -1,30 +1,26 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, Like } from 'typeorm';
 import { InvoiceEntity } from './entities/invoice.entity';
 
 @Injectable()
 export class InvoiceNumberService {
   constructor(
-    @InjectRepository(InvoiceEntity)
-    private readonly repo: Repository<InvoiceEntity>,
+    @InjectRepository(InvoiceEntity) private readonly repo: Repository<InvoiceEntity>,
   ) {}
 
-  async next(): Promise<string> {
+  async next(tenantId: string, tenantCode: string): Promise<string> {
     const year = new Date().getFullYear();
-    const prefix = `INV-${year}-`;
-    const last = await this.repo
-      .createQueryBuilder('inv')
-      .where('inv.invoice_number LIKE :p', { p: `${prefix}%` })
-      .orderBy('inv.invoice_number', 'DESC')
-      .limit(1)
-      .getOne();
-
-    let nextSeq = 1;
+    const prefix = `INV-${tenantCode}-${year}-`;
+    const last = await this.repo.findOne({
+      where: { tenantId, invoiceNumber: Like(`${prefix}%`) },
+      order: { invoiceNumber: 'DESC' },
+    });
+    let seq = 1;
     if (last) {
-      const seq = parseInt(last.invoiceNumber.slice(prefix.length), 10);
-      nextSeq = seq + 1;
+      const tail = last.invoiceNumber.slice(prefix.length);
+      seq = parseInt(tail, 10) + 1;
     }
-    return `${prefix}${String(nextSeq).padStart(6, '0')}`;
+    return `${prefix}${String(seq).padStart(6, '0')}`;
   }
 }
