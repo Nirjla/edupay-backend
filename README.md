@@ -125,6 +125,27 @@ Response envelope:
 |--------|------|------|-------------|
 | `GET` | `/audit-logs` | SUPER_ADMIN | List audit logs (filter: resource; paginate: page, limit) |
 
+### Fee Structures
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| `POST` | `/fee-structures` | SUPER_ADMIN | Create fee structure (program+semester+academicYear unique) |
+| `GET` | `/fee-structures` | SUPER_ADMIN, ACCOUNTS_STAFF | List/filter fee structures |
+| `GET` | `/fee-structures/:id` | SUPER_ADMIN, ACCOUNTS_STAFF | Get fee structure |
+| `PATCH` | `/fee-structures/:id` | SUPER_ADMIN | Update fee structure (recomputes total) |
+
+### Invoices
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| `POST` | `/invoices` | SUPER_ADMIN, ACCOUNTS_STAFF | Create single invoice (applies scholarship) |
+| `POST` | `/invoices/bulk` | SUPER_ADMIN, ACCOUNTS_STAFF | Bulk create for program+semester cohort |
+| `GET` | `/invoices` | SUPER_ADMIN, ACCOUNTS_STAFF | List/filter (studentId, status, dueBefore, dueAfter) |
+| `GET` | `/invoices/me` | STUDENT | Current student's own invoices |
+| `GET` | `/invoices/:id` | SUPER_ADMIN, ACCOUNTS_STAFF | Get invoice |
+| `PATCH` | `/invoices/:id` | SUPER_ADMIN, ACCOUNTS_STAFF | Update dueDate/notes (rejects PAID/CANCELLED) |
+| `DELETE` | `/invoices/:id` | SUPER_ADMIN | Cancel invoice |
+
 ## Docker (production)
 
 ```bash
@@ -138,4 +159,4 @@ docker run -p 4000:4000 --env-file .env edupay-backend
 |------|--------|
 | `SUPER_ADMIN` | Full access including audit logs |
 | `ACCOUNTS_STAFF` | Students + users (no audit logs) |
-| `STUDENT` | Own profile only (planned) |
+| `STUDENT` | Own profile + own invoices via `/invoices/me` |

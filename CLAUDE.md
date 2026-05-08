@@ -4,7 +4,12 @@
 Fee Payment Early-Warning & Recovery System — backend service.
 
 ## Repo
-`github.com/Nirjla/edupay-backend` | branch: `main`
+`github.com/Nirjla/edupay-backend` | branch: `develop` (merge to `main` only when feature-complete)
+
+## Git Workflow
+- **Always work on `develop`** — never commit directly to `main`
+- `main` = stable, released code only
+- Merge `develop` → `main` when a plan/milestone is fully complete and tested
 
 ## Stack
 - **Runtime:** Node 24 (no nvm needed — already active)
@@ -40,6 +45,8 @@ routes → controllers → services → repositories → TypeORM → PostgreSQL
 - `RefreshTokenEntity` — refresh_tokens table, tokenHash, revokedAt, replacedById (rotation)
 - `StudentEntity` — students table, rollNumber, semester, scholarshipPct, status enum
 - `AuditLogEntity` — audit_logs table, action, resource, resourceId, metadata(jsonb)
+- `FeeStructureEntity` — fee_structures table, items(jsonb), totalAmount, unique(program,semester,academicYear)
+- `InvoiceEntity` — invoices table, invoiceNumber unique (INV-YYYY-NNNNNN), status enum, FK to student+feeStructure
 
 ## Completed Features
 - [x] NestJS scaffold + TypeScript + ESLint + Prettier
@@ -50,9 +57,13 @@ routes → controllers → services → repositories → TypeORM → PostgreSQL
 - [x] Common layer (GlobalExceptionFilter, JwtAuthGuard, RolesGuard, decorators, PaginationDto)
 - [x] Auth module (register, login, refresh token rotation, logout)
 - [x] User module (list, create, /me — RBAC protected)
-- [ ] Student module (in progress)
-- [ ] Audit module (in progress)
-- [ ] Dockerfile + CI (pending)
+- [x] Student module (CRUD, RBAC, audit trail)
+- [x] Audit module (GET /audit-logs, SUPER_ADMIN only, pagination + resource filter)
+- [x] Dockerfile (multi-stage, node:24-alpine)
+- [x] GitHub Actions CI (.github/workflows/ci.yml)
+- [x] README + API quickstart table
+- [x] Billing module (FeeStructure CRUD with uniqueness + total auto-compute)
+- [x] Invoice module (create with scholarship calc, bulk, list, update, cancel, lazy OVERDUE, /me)
 
 ## Response Envelope
 ```json
