@@ -2,9 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, FindOptionsWhere } from 'typeorm';
 import { AuditLogEntity } from './entities/audit-log.entity';
+import { ListAuditLogsDto } from './dto/list-audit-logs.dto';
 
 interface RecordArgs {
   actorId?: string;
+  tenantId?: string | null;
   action: string;
   resource: string;
   resourceId?: string;
@@ -23,6 +25,7 @@ export class AuditService {
   async record(args: RecordArgs): Promise<void> {
     const log = this.repo.create({
       actorId: args.actorId ?? null,
+      tenantId: args.tenantId ?? null,
       action: args.action,
       resource: args.resource,
       resourceId: args.resourceId ?? null,
@@ -33,13 +36,16 @@ export class AuditService {
     await this.repo.save(log);
   }
 
-  async list(page: number, limit: number, where: FindOptionsWhere<AuditLogEntity>) {
+  async list(query: ListAuditLogsDto, tenantId: string | null) {
+    const where: FindOptionsWhere<AuditLogEntity> = {};
+    if (tenantId !== null) where.tenantId = tenantId;
+    if (query.resource) where.resource = query.resource;
     const [items, total] = await this.repo.findAndCount({
       where,
-      skip: (page - 1) * limit,
-      take: limit,
+      skip: (query.page - 1) * query.limit,
+      take: query.limit,
       order: { createdAt: 'DESC' },
     });
-    return { items, total, page, limit };
+    return { items, total, page: query.page, limit: query.limit };
   }
 }
