@@ -5,6 +5,7 @@ export async function resetDb(app: INestApplication): Promise<void> {
   const ds = app.get(DataSource);
   await ds.query(`DELETE FROM audit_logs`);
   await ds.query(`DELETE FROM refresh_tokens`);
+  await ds.query(`DELETE FROM fee_structures`);
   await ds.query(`DELETE FROM students`);
   await ds.query(`DELETE FROM users`);
 }
