@@ -62,7 +62,7 @@ describe('User (e2e)', () => {
     it('forbids STUDENT role', async () => {
       const reg = await request(app.getHttpServer())
         .post('/api/v1/auth/register')
-        .send({ email: 's@test.com', password: 'Secret123!', fullName: 'S' });
+        .send({ email: 's@test.com', password: 'Secret123!', fullName: 'Stu' });
       const stuToken = reg.body.data.accessToken;
       const res = await request(app.getHttpServer())
         .get('/api/v1/users')

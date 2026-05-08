@@ -27,13 +27,13 @@ export class RefreshTokenEntity {
   @Column({ name: 'revoked_at', type: 'timestamptz', nullable: true })
   revokedAt: Date | null;
 
-  @Column({ name: 'replaced_by_id', nullable: true })
+  @Column({ name: 'replaced_by_id', type: 'uuid', nullable: true })
   replacedById: string | null;
 
-  @Column({ name: 'user_agent', nullable: true, length: 512 })
+  @Column({ name: 'user_agent', type: 'varchar', nullable: true, length: 512 })
   userAgent: string | null;
 
-  @Column({ name: 'ip_address', nullable: true, length: 64 })
+  @Column({ name: 'ip_address', type: 'varchar', nullable: true, length: 64 })
   ipAddress: string | null;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })

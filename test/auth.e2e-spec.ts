@@ -39,7 +39,7 @@ describe('Auth (e2e)', () => {
     });
 
     it('rejects duplicate email with 409', async () => {
-      const body = { email: 'a@test.com', password: 'Secret123!', fullName: 'A' };
+      const body = { email: 'a@test.com', password: 'Secret123!', fullName: 'Al' };
       await request(app.getHttpServer()).post('/api/v1/auth/register').send(body);
       const res = await request(app.getHttpServer()).post('/api/v1/auth/register').send(body);
       expect(res.status).toBe(409);
@@ -57,7 +57,7 @@ describe('Auth (e2e)', () => {
     it('returns tokens for valid credentials', async () => {
       await request(app.getHttpServer())
         .post('/api/v1/auth/register')
-        .send({ email: 'c@test.com', password: 'Secret123!', fullName: 'C' });
+        .send({ email: 'c@test.com', password: 'Secret123!', fullName: 'CC' });
       const res = await request(app.getHttpServer())
         .post('/api/v1/auth/login')
         .send({ email: 'c@test.com', password: 'Secret123!' });
@@ -68,7 +68,7 @@ describe('Auth (e2e)', () => {
     it('rejects wrong password with 401', async () => {
       await request(app.getHttpServer())
         .post('/api/v1/auth/register')
-        .send({ email: 'd@test.com', password: 'Secret123!', fullName: 'D' });
+        .send({ email: 'd@test.com', password: 'Secret123!', fullName: 'DD' });
       const res = await request(app.getHttpServer())
         .post('/api/v1/auth/login')
         .send({ email: 'd@test.com', password: 'wrong' });
@@ -80,7 +80,7 @@ describe('Auth (e2e)', () => {
     it('rotates refresh token and revokes old one', async () => {
       const reg = await request(app.getHttpServer())
         .post('/api/v1/auth/register')
-        .send({ email: 'e@test.com', password: 'Secret123!', fullName: 'E' });
+        .send({ email: 'e@test.com', password: 'Secret123!', fullName: 'EE' });
       const oldRefresh = reg.body.data.refreshToken;
       const res = await request(app.getHttpServer())
         .post('/api/v1/auth/refresh')
@@ -98,7 +98,7 @@ describe('Auth (e2e)', () => {
     it('revokes refresh token, subsequent refresh fails', async () => {
       const reg = await request(app.getHttpServer())
         .post('/api/v1/auth/register')
-        .send({ email: 'f@test.com', password: 'Secret123!', fullName: 'F' });
+        .send({ email: 'f@test.com', password: 'Secret123!', fullName: 'FF' });
       const rt = reg.body.data.refreshToken;
       const out = await request(app.getHttpServer())
         .post('/api/v1/auth/logout')

@@ -9,7 +9,7 @@ export class AuditLogEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'actor_id', nullable: true })
+  @Column({ name: 'actor_id', type: 'uuid', nullable: true })
   @Index()
   actorId: string | null;
 
@@ -24,16 +24,16 @@ export class AuditLogEntity {
   @Index()
   resource: string;
 
-  @Column({ name: 'resource_id', nullable: true })
+  @Column({ name: 'resource_id', type: 'uuid', nullable: true })
   resourceId: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
   metadata: Record<string, unknown> | null;
 
-  @Column({ name: 'ip_address', nullable: true, length: 64 })
+  @Column({ name: 'ip_address', type: 'varchar', nullable: true, length: 64 })
   ipAddress: string | null;
 
-  @Column({ name: 'user_agent', nullable: true, length: 512 })
+  @Column({ name: 'user_agent', type: 'varchar', nullable: true, length: 512 })
   userAgent: string | null;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })

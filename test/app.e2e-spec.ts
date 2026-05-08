@@ -1,29 +1,37 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
-import request from 'supertest';
-import { App } from 'supertest/types';
+import { INestApplication, ValidationPipe } from '@nestjs/common';
+import * as request from 'supertest';
 import { AppModule } from './../src/app.module';
+import { GlobalExceptionFilter } from '../src/common/filters/http-exception.filter';
 
-describe('AppController (e2e)', () => {
-  let app: INestApplication<App>;
+describe('App bootstrap (e2e)', () => {
+  let app: INestApplication;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.setGlobalPrefix('api/v1');
+    app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+    app.useGlobalFilters(new GlobalExceptionFilter());
     await app.init();
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+  afterAll(async () => {
+    await app.close();
   });
 
-  afterEach(async () => {
-    await app.close();
+  it('server starts and validation pipe rejects empty body with 400', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({});
+    expect(res.status).toBe(400);
+  });
+
+  it('unknown route returns 404', async () => {
+    const res = await request(app.getHttpServer()).get('/api/v1/nonexistent');
+    expect(res.status).toBe(404);
   });
 });

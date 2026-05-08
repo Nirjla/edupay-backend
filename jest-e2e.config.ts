@@ -9,6 +9,7 @@ const config: Config = {
   testEnvironment: 'node',
   testTimeout: 30000,
   forceExit: true,
+  maxWorkers: 1,
   verbose: true,
 };
 
