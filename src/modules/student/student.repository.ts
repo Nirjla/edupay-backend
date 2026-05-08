@@ -27,9 +27,11 @@ export class StudentRepository {
     return { items, total };
   }
 
-  findById(id: string) {
+  findById(id: string, tenantId?: string) {
+    const where: FindOptionsWhere<StudentEntity> = { id };
+    if (tenantId !== undefined) where.tenantId = tenantId;
     return this.repo.findOne({
-      where: { id },
+      where,
       relations: { user: true },
       select: {
         id: true, rollNumber: true, program: true, department: true,

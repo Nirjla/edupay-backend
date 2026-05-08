@@ -7,6 +7,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser, JwtPayload } from '../../common/decorators/current-user.decorator';
+import { TenantId } from '../../common/decorators/tenant-id.decorator';
 import { UserRole } from '../user/entities/user.entity';
 import { AuditService } from '../audit/audit.service';
 
@@ -20,10 +21,15 @@ export class StudentController {
 
   @Post()
   @Roles(UserRole.SUPER_ADMIN, UserRole.ACCOUNTS_STAFF)
-  async create(@Body() dto: CreateStudentDto, @CurrentUser() actor: JwtPayload) {
-    const data = await this.studentService.create(dto);
+  async create(
+    @Body() dto: CreateStudentDto,
+    @CurrentUser() actor: JwtPayload,
+    @TenantId() tenantId: string,
+  ) {
+    const data = await this.studentService.create(dto, tenantId);
     await this.auditService.record({
       actorId: actor.sub,
+      tenantId,
       action: 'STUDENT_CREATED',
       resource: 'student',
       resourceId: data!.id,
@@ -34,15 +40,15 @@ export class StudentController {
 
   @Get()
   @Roles(UserRole.SUPER_ADMIN, UserRole.ACCOUNTS_STAFF)
-  async list(@Query() query: ListStudentsDto) {
-    const result = await this.studentService.list(query);
+  async list(@Query() query: ListStudentsDto, @TenantId() tenantId: string) {
+    const result = await this.studentService.list(query, tenantId);
     return { data: result.items, meta: { total: result.total, page: result.page, limit: result.limit } };
   }
 
   @Get(':id')
   @Roles(UserRole.SUPER_ADMIN, UserRole.ACCOUNTS_STAFF)
-  async getById(@Param('id', ParseUUIDPipe) id: string) {
-    const data = await this.studentService.getById(id);
+  async getById(@Param('id', ParseUUIDPipe) id: string, @TenantId() tenantId: string) {
+    const data = await this.studentService.getById(id, tenantId);
     return { data };
   }
 
@@ -52,10 +58,12 @@ export class StudentController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateStudentDto,
     @CurrentUser() actor: JwtPayload,
+    @TenantId() tenantId: string,
   ) {
-    const data = await this.studentService.update(id, dto);
+    const data = await this.studentService.update(id, dto, tenantId);
     await this.auditService.record({
       actorId: actor.sub,
+      tenantId,
       action: 'STUDENT_UPDATED',
       resource: 'student',
       resourceId: id,

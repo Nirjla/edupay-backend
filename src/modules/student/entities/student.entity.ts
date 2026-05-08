@@ -16,6 +16,10 @@ export class StudentEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
+  @Column({ name: 'tenant_id', type: 'uuid' })
+  @Index()
+  tenantId: string;
+
   @Column({ name: 'user_id', unique: true })
   userId: string;
 
