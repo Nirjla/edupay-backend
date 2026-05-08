@@ -153,10 +153,36 @@ docker build -t edupay-backend .
 docker run -p 4000:4000 --env-file .env edupay-backend
 ```
 
+### Tenants
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| `POST` | `/tenants` | PLATFORM_ADMIN | Create tenant |
+| `GET` | `/tenants` | PLATFORM_ADMIN | List tenants |
+| `GET` | `/tenants/:id` | PLATFORM_ADMIN | Get tenant |
+| `PATCH` | `/tenants/:id` | PLATFORM_ADMIN | Update tenant + settings |
+| `POST` | `/auth/platform-login` | None | Login as PLATFORM_ADMIN |
+
 ## User Roles
 
-| Role | Access |
-|------|--------|
-| `SUPER_ADMIN` | Full access including audit logs |
-| `ACCOUNTS_STAFF` | Students + users (no audit logs) |
-| `STUDENT` | Own profile + own invoices via `/invoices/me` |
+| Role | Scope | Access |
+|------|-------|--------|
+| `PLATFORM_ADMIN` | Global (tenantId = null) | Manage tenants; login via `/auth/platform-login` |
+| `SUPER_ADMIN` | Tenant-scoped | Full access within tenant including audit logs |
+| `ACCOUNTS_STAFF` | Tenant-scoped | Students + users (no audit logs) |
+| `STUDENT` | Tenant-scoped | Own profile + own invoices via `/invoices/me` |
+
+## Multi-Tenancy
+
+Every domain entity (User, Student, FeeStructure, Invoice, AuditLog, RefreshToken) carries a `tenantId` FK to the `tenants` table. Tenant resolution:
+
+1. `POST /auth/login` and `/auth/register` require `tenantCode` in the body.
+2. JWT access token embeds `tenantId`.
+3. Service layer enforces `where: { tenantId }` on every query.
+4. Cross-tenant access returns 404 (never reveals existence).
+
+`PLATFORM_ADMIN` (`tenantId = null`) manages tenants via `/auth/platform-login` and `/tenants` endpoints.
+
+Per-tenant configuration lives in `tenants.settings` (jsonb): invoice prefix, currency, gateway credentials, branding.
+
+Invoice numbers format: `INV-{CODE}-{YEAR}-{NNNNNN}` (e.g. `INV-KCC-2026-000001`).

@@ -38,15 +38,18 @@ routes → controllers → services → repositories → TypeORM → PostgreSQL
 - No migrations yet — synchronize handles schema for now
 
 ## User Roles
-`SUPER_ADMIN` | `ACCOUNTS_STAFF` | `STUDENT`
+`PLATFORM_ADMIN` (global, tenantId=null) | `SUPER_ADMIN` | `ACCOUNTS_STAFF` | `STUDENT`
+
+All queries scoped by tenantId; PLATFORM_ADMIN bypasses scoping for /tenants and audit-logs.
 
 ## Entities (src/modules/*/entities/)
-- `UserEntity` — users table, role enum, isActive, passwordHash
-- `RefreshTokenEntity` — refresh_tokens table, tokenHash, revokedAt, replacedById (rotation)
-- `StudentEntity` — students table, rollNumber, semester, scholarshipPct, status enum
-- `AuditLogEntity` — audit_logs table, action, resource, resourceId, metadata(jsonb)
-- `FeeStructureEntity` — fee_structures table, items(jsonb), totalAmount, unique(program,semester,academicYear)
-- `InvoiceEntity` — invoices table, invoiceNumber unique (INV-YYYY-NNNNNN), status enum, FK to student+feeStructure
+- `TenantEntity` — tenants table, code (unique), subdomain (unique), settings (jsonb), isActive
+- `UserEntity` — users table, tenantId (nullable for PLATFORM_ADMIN), role enum, isActive, passwordHash
+- `RefreshTokenEntity` — refresh_tokens table, tenantId, tokenHash, revokedAt, replacedById (rotation)
+- `StudentEntity` — students table, tenantId, rollNumber, semester, scholarshipPct, status enum
+- `AuditLogEntity` — audit_logs table, tenantId, action, resource, resourceId, metadata(jsonb)
+- `FeeStructureEntity` — fee_structures table, tenantId, items(jsonb), totalAmount, unique(tenantId,program,semester,academicYear)
+- `InvoiceEntity` — invoices table, tenantId, invoiceNumber unique (INV-{CODE}-YYYY-NNNNNN), status enum, FK to student+feeStructure
 
 ## Completed Features
 - [x] NestJS scaffold + TypeScript + ESLint + Prettier
@@ -64,6 +67,7 @@ routes → controllers → services → repositories → TypeORM → PostgreSQL
 - [x] README + API quickstart table
 - [x] Billing module (FeeStructure CRUD with uniqueness + total auto-compute)
 - [x] Invoice module (create with scholarship calc, bulk, list, update, cancel, lazy OVERDUE, /me)
+- [x] Multi-tenancy retrofit (TenantEntity, tenantId on all domain entities, tenant-scoped queries, cross-tenant isolation E2E)
 
 ## Response Envelope
 ```json
