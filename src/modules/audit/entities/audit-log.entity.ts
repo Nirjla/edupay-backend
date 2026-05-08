@@ -13,6 +13,10 @@ export class AuditLogEntity {
   @Index()
   actorId: string | null;
 
+  @Column({ name: 'tenant_id', type: 'uuid', nullable: true })
+  @Index()
+  tenantId: string | null;
+
   @ManyToOne(() => UserEntity, (u) => u.auditLogs, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'actor_id' })
   actor: UserEntity | null;
