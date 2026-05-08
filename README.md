@@ -1,98 +1,141 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# eduPay Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Fee Payment Early-Warning & Recovery System — backend API service.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Architecture
 
-## Description
-
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
-
-```bash
-$ npm install
+```
+HTTP Request
+    → Controller (RBAC guards)
+    → Service (business logic)
+    → TypeORM Repository
+    → PostgreSQL 16
 ```
 
-## Compile and run the project
+Modules: `AuthModule` · `UserModule` · `StudentModule` · `AuditModule`
+
+## Tech Stack
+
+| Layer | Choice |
+|-------|--------|
+| Runtime | Node 24 |
+| Framework | NestJS 10 |
+| ORM | TypeORM 0.3 |
+| Database | PostgreSQL 16 |
+| Auth | JWT (access + refresh rotation) |
+| Logging | Winston |
+| Queue | BullMQ + Redis (planned) |
+
+## Setup
+
+### Prerequisites
+
+- Node 24
+- PostgreSQL 16 running locally (or Docker)
+
+### Install
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm install
+cp .env.example .env   # edit DB credentials + JWT secrets
 ```
 
-## Run tests
+### Database
 
 ```bash
-# unit tests
-$ npm run test
+# Start dev DB
+docker compose up -d postgres
 
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+# Start test DB (for E2E tests)
+docker compose -f docker-compose.test.yml up -d postgres-test
 ```
 
-## Deployment
+Or use local postgres — create `edupay` (dev) and `edupay_test` (test) databases manually.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### Dev server
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run start:dev   # http://localhost:4000/api/v1
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### E2E tests
 
-## Resources
+```bash
+NODE_ENV=test npx jest --config jest-e2e.config.ts --forceExit
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+## Environment Variables
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `PORT` | HTTP port | `4000` |
+| `DB_HOST` | Postgres host | `localhost` |
+| `DB_PORT` | Postgres port | `5432` |
+| `DB_USERNAME` | Postgres user | `postgres` |
+| `DB_PASSWORD` | Postgres password | `password` |
+| `DB_NAME` | Database name | `edupay` |
+| `JWT_ACCESS_SECRET` | Access token secret | — |
+| `JWT_REFRESH_SECRET` | Refresh token secret | — |
+| `JWT_ACCESS_TTL` | Access token TTL (seconds) | `900` |
+| `JWT_REFRESH_TTL` | Refresh token TTL (seconds) | `2592000` |
+| `LOG_LEVEL` | Winston log level | `info` |
+| `THROTTLE_TTL` | Rate limit window (seconds) | `60` |
+| `THROTTLE_LIMIT` | Max requests per window | `120` |
 
-## Support
+## API Quickstart
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+All endpoints prefixed: `/api/v1`
 
-## Stay in touch
+Response envelope:
+```json
+{ "data": <payload> }
+{ "data": <items>, "meta": { "total": N, "page": N, "limit": N } }
+{ "error": { "code": "...", "message": "...", "path": "...", "timestamp": "..." } }
+```
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+### Auth
 
-## License
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| `POST` | `/auth/register` | None | Register new user |
+| `POST` | `/auth/login` | None | Login → access + refresh tokens |
+| `POST` | `/auth/refresh` | Refresh token (cookie) | Rotate refresh token |
+| `POST` | `/auth/logout` | JWT | Revoke refresh token |
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### Users
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| `GET` | `/users/me` | JWT (any role) | Current user profile |
+| `GET` | `/users` | SUPER_ADMIN | List all users |
+| `POST` | `/users` | SUPER_ADMIN | Create user |
+
+### Students
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| `POST` | `/students` | SUPER_ADMIN, ACCOUNTS_STAFF | Create student + user account |
+| `GET` | `/students` | SUPER_ADMIN, ACCOUNTS_STAFF | List students (filter: department, status) |
+| `GET` | `/students/:id` | SUPER_ADMIN, ACCOUNTS_STAFF | Get student by ID |
+| `PATCH` | `/students/:id` | SUPER_ADMIN, ACCOUNTS_STAFF | Update student |
+
+### Audit Logs
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| `GET` | `/audit-logs` | SUPER_ADMIN | List audit logs (filter: resource; paginate: page, limit) |
+
+## Docker (production)
+
+```bash
+docker build -t edupay-backend .
+docker run -p 4000:4000 --env-file .env edupay-backend
+```
+
+## User Roles
+
+| Role | Access |
+|------|--------|
+| `SUPER_ADMIN` | Full access including audit logs |
+| `ACCOUNTS_STAFF` | Students + users (no audit logs) |
+| `STUDENT` | Own profile only (planned) |
