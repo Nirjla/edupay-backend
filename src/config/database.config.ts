@@ -5,6 +5,7 @@ import { RefreshTokenEntity } from '../modules/user/entities/refresh-token.entit
 import { StudentEntity } from '../modules/student/entities/student.entity';
 import { AuditLogEntity } from '../modules/audit/entities/audit-log.entity';
 import { FeeStructureEntity } from '../modules/billing/entities/fee-structure.entity';
+import { InvoiceEntity } from '../modules/invoice/entities/invoice.entity';
 
 export default registerAs('database', (): TypeOrmModuleOptions => ({
   type: 'postgres',
@@ -13,7 +14,7 @@ export default registerAs('database', (): TypeOrmModuleOptions => ({
   username: process.env.DB_USERNAME || 'edupay',
   password: process.env.DB_PASSWORD || 'edupay',
   database: process.env.DB_NAME || 'edupay',
-  entities: [UserEntity, RefreshTokenEntity, StudentEntity, AuditLogEntity, FeeStructureEntity],
+  entities: [UserEntity, RefreshTokenEntity, StudentEntity, AuditLogEntity, FeeStructureEntity, InvoiceEntity],
   synchronize: process.env.NODE_ENV !== 'production',
   logging: process.env.NODE_ENV === 'development',
   ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
