@@ -1,5 +1,6 @@
 import { registerAs } from '@nestjs/config';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
+import { TenantEntity } from '../modules/tenant/entities/tenant.entity';
 import { UserEntity } from '../modules/user/entities/user.entity';
 import { RefreshTokenEntity } from '../modules/user/entities/refresh-token.entity';
 import { StudentEntity } from '../modules/student/entities/student.entity';
@@ -14,7 +15,7 @@ export default registerAs('database', (): TypeOrmModuleOptions => ({
   username: process.env.DB_USERNAME || 'edupay',
   password: process.env.DB_PASSWORD || 'edupay',
   database: process.env.DB_NAME || 'edupay',
-  entities: [UserEntity, RefreshTokenEntity, StudentEntity, AuditLogEntity, FeeStructureEntity, InvoiceEntity],
+  entities: [TenantEntity, UserEntity, RefreshTokenEntity, StudentEntity, AuditLogEntity, FeeStructureEntity, InvoiceEntity],
   synchronize: process.env.NODE_ENV !== 'production',
   logging: process.env.NODE_ENV === 'development',
   ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
