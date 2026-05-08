@@ -4,11 +4,9 @@ export interface JwtPayload {
   sub: string;
   email: string;
   role: string;
+  tenantId: string | null;
 }
 
 export const CurrentUser = createParamDecorator(
-  (_data: unknown, ctx: ExecutionContext): JwtPayload => {
-    const request = ctx.switchToHttp().getRequest();
-    return request.user;
-  },
+  (_data: unknown, ctx: ExecutionContext): JwtPayload => ctx.switchToHttp().getRequest().user,
 );
