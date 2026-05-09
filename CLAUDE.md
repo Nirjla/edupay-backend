@@ -49,7 +49,8 @@ All queries scoped by tenantId; PLATFORM_ADMIN bypasses scoping for /tenants and
 - `StudentEntity` — students table, tenantId, rollNumber, semester, scholarshipPct, status enum
 - `AuditLogEntity` — audit_logs table, tenantId, action, resource, resourceId, metadata(jsonb)
 - `FeeStructureEntity` — fee_structures table, tenantId, items(jsonb), totalAmount, unique(tenantId,program,semester,academicYear)
-- `InvoiceEntity` — invoices table, tenantId, invoiceNumber unique (INV-{CODE}-YYYY-NNNNNN), status enum, FK to student+feeStructure
+- `InvoiceEntity` — invoices table, tenantId, invoiceNumber unique (INV-{CODE}-YYYY-NNNNNN), status enum, paidAt (timestamptz nullable), FK to student+feeStructure
+- `PaymentEntity` — payments table, tenantId, invoiceId, pidx (unique), transactionId, amount (paisa as numeric), status enum (INITIATED/COMPLETED/FAILED), gateway='khalti', rawResponse jsonb
 
 ## Completed Features
 - [x] NestJS scaffold + TypeScript + ESLint + Prettier
@@ -68,6 +69,7 @@ All queries scoped by tenantId; PLATFORM_ADMIN bypasses scoping for /tenants and
 - [x] Billing module (FeeStructure CRUD with uniqueness + total auto-compute)
 - [x] Invoice module (create with scholarship calc, bulk, list, update, cancel, lazy OVERDUE, /me)
 - [x] Multi-tenancy retrofit (TenantEntity, tenantId on all domain entities, tenant-scoped queries, cross-tenant isolation E2E)
+- [x] Payment module (Khalti v2 hosted checkout: initiate, verify, list; tenant-scoped credentials)
 
 ## Response Envelope
 ```json

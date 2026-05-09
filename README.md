@@ -146,6 +146,14 @@ Response envelope:
 | `PATCH` | `/invoices/:id` | SUPER_ADMIN, ACCOUNTS_STAFF | Update dueDate/notes (rejects PAID/CANCELLED) |
 | `DELETE` | `/invoices/:id` | SUPER_ADMIN | Cancel invoice |
 
+### Payments
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| `POST` | `/payments/khalti/initiate` | SUPER_ADMIN, ACCOUNTS_STAFF, STUDENT | Initiate Khalti payment → returns paymentUrl + pidx |
+| `POST` | `/payments/khalti/verify` | SUPER_ADMIN, ACCOUNTS_STAFF, STUDENT | Verify payment by pidx → updates invoice to PAID |
+| `GET` | `/payments` | SUPER_ADMIN, ACCOUNTS_STAFF | List payments (filter: invoiceId, status; paginated) |
+
 ## Docker (production)
 
 ```bash
@@ -186,3 +194,23 @@ Every domain entity (User, Student, FeeStructure, Invoice, AuditLog, RefreshToke
 Per-tenant configuration lives in `tenants.settings` (jsonb): invoice prefix, currency, gateway credentials, branding.
 
 Invoice numbers format: `INV-{CODE}-{YEAR}-{NNNNNN}` (e.g. `INV-KCC-2026-000001`).
+
+## Payment Gateway (Khalti)
+
+Khalti v2 hosted checkout. Per-tenant credentials stored in `tenants.settings.paymentGateways.khalti`:
+
+```json
+{
+  "paymentGateways": {
+    "khalti": {
+      "secretKey": "live_secret_key_...",
+      "mode": "live"
+    }
+  }
+}
+```
+
+Flow:
+1. `POST /payments/khalti/initiate` — validates invoice (PENDING/OVERDUE), calls Khalti, returns `paymentUrl`.
+2. User pays on Khalti hosted page.
+3. `POST /payments/khalti/verify` — calls Khalti lookup by `pidx`, marks Invoice PAID on success.
