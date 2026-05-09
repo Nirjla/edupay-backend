@@ -70,6 +70,9 @@ export class InvoiceEntity {
   @Column({ type: 'enum', enum: InvoiceStatus, default: InvoiceStatus.PENDING })
   status: InvoiceStatus;
 
+  @Column({ name: 'paid_at', type: 'timestamptz', nullable: true })
+  paidAt: Date | null;
+
   @Column({ type: 'varchar', length: 500, nullable: true })
   notes: string | null;
 
