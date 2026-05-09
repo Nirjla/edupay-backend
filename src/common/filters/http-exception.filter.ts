@@ -13,15 +13,18 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
       const exResponse = exception.getResponse();
+      const body = typeof exResponse === 'object' ? (exResponse as Record<string, unknown>) : {};
       const message =
         typeof exResponse === 'string'
           ? exResponse
-          : (exResponse as any).message ?? 'Error';
+          : (body.message as string) ?? 'Error';
       const details =
-        Array.isArray((exResponse as any).message) ? (exResponse as any).message : undefined;
+        Array.isArray(body.message) ? (body.message as unknown[]) : undefined;
+      const code =
+        (body.code as string | undefined) ?? HttpStatus[status] ?? 'ERROR';
       response.status(status).json({
         error: {
-          code: HttpStatus[status] ?? 'ERROR',
+          code,
           message: Array.isArray(message) ? 'Validation failed' : message,
           details,
           path: request.url,
