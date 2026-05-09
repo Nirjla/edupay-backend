@@ -12,6 +12,7 @@ import { StudentModule } from './modules/student/student.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { BillingModule } from './modules/billing/billing.module';
 import { InvoiceModule } from './modules/invoice/invoice.module';
+import { PaymentModule } from './modules/payment/payment.module';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { InvoiceModule } from './modules/invoice/invoice.module';
     AuditModule,
     BillingModule,
     InvoiceModule,
+    PaymentModule,
   ],
 })
 export class AppModule {}
